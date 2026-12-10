@@ -16,7 +16,19 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 header h1{font-size:20px;margin:0;flex:1}.who{color:var(--mute);font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
 label{display:block;font-size:13px;color:var(--mute);margin:14px 0 5px}
-input[type=text],input[type=password],input[type=url],select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+input[type=text],input[type=password],input[type=url],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+textarea{min-height:110px;resize:vertical;font-size:13.5px;line-height:1.5}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{flex:1 1 220px;text-align:left;padding:12px 15px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);cursor:pointer}
+.tab strong{display:block;font-size:14.5px}
+.tab span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.tab.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.seg{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:7px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;font-size:13.5px;flex:1 1 180px}
+.seg input{margin:0}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;margin-right:8px;vertical-align:middle}
+.pill.BLOCK{background:var(--bad)}.pill.WARN{background:#c7861a}.pill.PASS{background:var(--good)}
+.verdict-title{font-size:15px;font-weight:600}
 input[type=file]{font-size:13px;color:var(--mute);max-width:100%}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media (max-width:640px){.row{grid-template-columns:1fr}}
 button{font:inherit;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
@@ -76,7 +88,71 @@ a.btn{display:inline-block;text-decoration:none;font-size:14px;border-radius:8px
 
   <!-- app -->
   <div id="appView" class="hidden">
-    <form id="auditForm" class="card">
+    <div class="tabs" role="tablist" aria-label="Chế độ kiểm tra">
+      <button type="button" class="tab active" id="tabPreflight" role="tab" aria-selected="true">
+        <strong>⚡ Quét nhanh trước Publish (Dev)</strong>
+        <span>Không cần file SEO/GSC/GA4 · Quét nhanh tối thiểu 100 trang hoặc danh sách URL → PASS / CHẶN</span>
+      </button>
+      <button type="button" class="tab" id="tabFull" role="tab" aria-selected="false">
+        <strong>🔍 Audit SEO đầy đủ (Patent + Checklist)</strong>
+        <span>Crawl toàn site tới 5.000 URL · GSC, GA4, Screaming Frog, Semrush, Ahrefs, Jev AI</span>
+      </button>
+    </div>
+
+    <form id="preflightForm" class="card">
+      <label for="pfUrl">URL website hoặc trang Staging cần kiểm tra</label>
+      <input id="pfUrl" type="text" placeholder="https://staging.example.com hoặc https://example.com" required>
+      <div class="row">
+        <div>
+          <label>Môi trường kiểm tra</label>
+          <div class="seg">
+            <label><input type="radio" name="pfEnv" value="production" checked> Production / Sắp Go-Live</label>
+            <label><input type="radio" name="pfEnv" value="staging"> Staging / Preview</label>
+          </div>
+          <div class="hint" id="pfEnvHint">Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là lỗi ĐỎ chặn publish.</div>
+        </div>
+        <div>
+          <label>Phạm vi quét</label>
+          <div class="seg">
+            <label><input type="radio" name="pfScope" value="site" checked> Quét nhanh site (min 100 trang)</label>
+            <label><input type="radio" name="pfScope" value="urls"> Danh sách URL cụ thể</label>
+          </div>
+          <div id="pfMaxWrap" style="margin-top:8px">
+            <select id="pfMax" aria-label="Số trang quét tối đa">
+              <option value="100" selected>100 trang (mặc định, ~20–45 giây)</option>
+              <option value="150">150 trang</option>
+              <option value="200">200 trang</option>
+              <option value="300">300 trang</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="pfUrlsWrap" class="hidden">
+        <label for="pfUrls">Danh sách URL cần kiểm tra (mỗi dòng 1 URL, tối đa 50 URL)</label>
+        <textarea id="pfUrls" placeholder="https://staging.example.com/&#10;https://staging.example.com/services/mvp-development&#10;https://staging.example.com/contact"></textarea>
+        <div class="hint">Phù hợp khi Dev vừa dựng hoặc sửa vài trang và muốn check nhanh ngay trước khi publish.</div>
+      </div>
+
+      <details class="gbox" style="margin-top:14px">
+        <summary class="ghead" style="cursor:pointer"><strong>Tuỳ chọn nâng cao cho Dev</strong> <span class="hint">Basic Auth staging · Domain production dự kiến · PageSpeed</span></summary>
+        <div class="row">
+          <div><label for="pfAuthUser">Basic Auth — Username (nếu staging có mật khẩu)</label><input id="pfAuthUser" type="text" autocomplete="off" placeholder="Để trống nếu không cần"></div>
+          <div><label for="pfAuthPass">Basic Auth — Password (chỉ gửi 1 lần, không lưu)</label><input id="pfAuthPass" type="password" autocomplete="new-password" placeholder="Để trống nếu không cần"></div>
+        </div>
+        <div class="row">
+          <div><label for="pfExpectedHost">Domain Production dự kiến (không bắt buộc)</label><input id="pfExpectedHost" type="text" placeholder="vd. enosta.com.au (để đối chiếu canonical từ staging)"></div>
+          <div style="display:flex;align-items:flex-end"><label class="check" style="margin:14px 0 8px"><input type="checkbox" id="pfPsi"> Chạy thêm PageSpeed Insights cho 4 trang mẫu (+30–60s)</label></div>
+        </div>
+      </details>
+
+      <div class="err" id="pfErr"></div>
+      <button class="primary" id="pfGo" style="margin-top:12px">Quét nhanh trước Publish</button>
+      <div class="hint" style="margin-top:8px">Kiểm tra: robots.txt, noindex, canonical rơi khỏi &lt;head&gt; (Next.js/SSR), rò rỉ staging/localhost, 4xx/5xx/Soft-404, /undefined, HTML thô rỗng, Googlebot/GPTBot, TTFB, Schema JSON-LD, Lorem ipsum.</div>
+      <div id="pfLog" class="hidden" style="background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;margin-top:16px"></div>
+    </form>
+
+    <form id="auditForm" class="card hidden">
       <label for="url">Website cần audit</label>
       <input id="url" type="text" placeholder="https://example.com" required>
       <div class="row">
@@ -126,8 +202,10 @@ a.btn{display:inline-block;text-decoration:none;font-size:14px;border-radius:8px
 
     <div id="resultView" class="hidden">
       <div class="result">
-        <div><div class="hint">Điểm tổng</div><div class="score" id="score"></div></div>
+        <div><div class="hint" id="scoreLabel">Điểm tổng</div><div class="score" id="score"></div></div>
+        <div id="verdictWrap" class="hidden"><span class="pill" id="verdictPill"></span><span class="verdict-title" id="verdictText"></span></div>
         <div style="flex:1"></div>
+        <button class="primary hidden" id="copyMdBtn">Copy Markdown Ticket</button>
         <button class="ghost" id="openTab">Mở báo cáo tab mới</button>
         <button class="ghost" id="dlHtml">Tải báo cáo HTML</button>
         <button class="primary" id="dlXlsx">Tải checklist Excel</button>
@@ -315,6 +393,98 @@ drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); };
 let last = null;
+// ── Shared NDJSON stream caller to /api/audit ──
+async function callAuditApi(body, say) {
+  const r = await fetch('/api/audit', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  if (r.status === 401) { whoami(); throw new Error('Phiên đăng nhập đã hết, vui lòng đăng nhập lại.'); }
+  if (!r.ok || !r.body) throw new Error((await r.json().catch(()=>({}))).error || 'Lỗi máy chủ ('+r.status+').');
+  const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '', result = null;
+  for (;;) {
+    const {value, done} = await reader.read(); if (done) break;
+    buf += dec.decode(value, {stream:true});
+    let i; while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;
+      const m = JSON.parse(line);
+      if (m.type === 'log') say(m.message);
+      else if (m.type === 'error') throw new Error(m.message);
+      else result = m;
+    }
+  }
+  return result;
+}
+
+// ── Mode tabs: Dev Pre-Publish vs Full SEO Audit ──
+function setModeTab(mode) {
+  const isPf = mode === 'preflight';
+  $('#tabPreflight').classList.toggle('active', isPf);
+  $('#tabPreflight').setAttribute('aria-selected', String(isPf));
+  $('#tabFull').classList.toggle('active', !isPf);
+  $('#tabFull').setAttribute('aria-selected', String(!isPf));
+  $('#preflightForm').classList.toggle('hidden', !isPf);
+  $('#auditForm').classList.toggle('hidden', isPf);
+  try { localStorage.setItem('auditTab', mode); } catch (e) {}
+}
+$('#tabPreflight').onclick = () => setModeTab('preflight');
+$('#tabFull').onclick = () => setModeTab('full');
+try { const savedTab = localStorage.getItem('auditTab'); if (savedTab === 'full' || savedTab === 'preflight') setModeTab(savedTab); } catch (e) {}
+
+// Pre-Publish UX helpers: auto-suggest staging env & toggle URL list
+const STAGING_HINT_RE = /(?:^|\/\/)(?:staging|stg|dev|test|preview|qa|uat|sandbox|beta)\.|(?:\.vercel\.app|\.netlify\.app|\.pages\.dev|\.wpengine\.com|\.kinsta\.cloud)(?:\/|$)/i;
+$('#pfUrl').addEventListener('change', () => {
+  const val = $('#pfUrl').value.trim();
+  if (!val) return;
+  const guess = STAGING_HINT_RE.test(val) ? 'staging' : 'production';
+  const radio = document.querySelector(`input[name="pfEnv"][value="${guess}"]`);
+  if (radio) { radio.checked = true; updatePfEnvHint(); }
+});
+function updatePfEnvHint() {
+  const env = document.querySelector('input[name="pfEnv"]:checked')?.value || 'production';
+  $('#pfEnvHint').innerHTML = env === 'staging'
+    ? 'Staging: crawler bỏ qua <code>robots.txt Disallow</code> để quét nội dung, đồng thời tách <code>noindex</code>/<code>Disallow</code> thành mục <strong>Nhắc mở khi Go-Live</strong>.'
+    : 'Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>.';
+}
+document.querySelectorAll('input[name="pfEnv"]').forEach((r) => { r.onchange = updatePfEnvHint; });
+document.querySelectorAll('input[name="pfScope"]').forEach((r) => {
+  r.onchange = () => {
+    const isUrls = document.querySelector('input[name="pfScope"]:checked')?.value === 'urls';
+    $('#pfUrlsWrap').classList.toggle('hidden', !isUrls);
+    $('#pfMaxWrap').classList.toggle('hidden', isUrls);
+  };
+});
+
+$('#preflightForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#pfErr').textContent = ''; $('#resultView').classList.add('hidden');
+  const log = $('#pfLog'); log.textContent = ''; log.classList.remove('hidden');
+  const go = $('#pfGo'); go.disabled = true; go.textContent = 'Đang quét…';
+  const t0 = Date.now();
+  const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); go.textContent = `Đang quét… ${s}s`; }, 1000);
+  const say = (t) => { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
+  try {
+    const scope = document.querySelector('input[name="pfScope"]:checked')?.value || 'site';
+    const urls = scope === 'urls'
+      ? $('#pfUrls').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+      : [];
+    if (scope === 'urls' && !urls.length) throw new Error('Hãy nhập ít nhất 1 URL vào danh sách hoặc chuyển sang chế độ Quét nhanh site.');
+    const user = $('#pfAuthUser').value.trim();
+    const pass = $('#pfAuthPass').value;
+    const body = {
+      mode: 'preflight',
+      url: $('#pfUrl').value.trim(),
+      env: document.querySelector('input[name="pfEnv"]:checked')?.value || 'production',
+      maxPages: Math.max(100, Number($('#pfMax').value) || 100),
+      urls,
+      expectedHost: $('#pfExpectedHost').value.trim(),
+      psi: $('#pfPsi').checked,
+      ...(user || pass ? { auth: { user, pass } } : {}),
+    };
+    const m = await callAuditApi(body, say);
+    if (!m || m.type !== 'done') throw new Error('Máy chủ ngắt kết nối trước khi quét xong. Hãy thử lại.');
+    await showResult(m);
+  } catch (err) { $('#pfErr').textContent = err.message; }
+  finally { clearInterval(tick); go.disabled = false; go.textContent = 'Quét nhanh trước Publish'; }
+};
+
 $('#auditForm').onsubmit = async (e) => {
   e.preventDefault();
   $('#auditErr').textContent = ''; $('#resultView').classList.add('hidden');
@@ -323,25 +493,7 @@ $('#auditForm').onsubmit = async (e) => {
   const t0 = Date.now(); const tick = setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);go.textContent='Đang chạy… '+(s>=120?Math.floor(s/60)+' phút '+(s%60)+'s':s+'s')+(go.dataset.progress?' · '+go.dataset.progress:'')},1000);
   last = null;
   const say = (t) => { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
-  // one NDJSON streaming call to /api/audit; resolves with the last 'batch' / 'done' message
-  async function call(body) {
-    const r = await fetch('/api/audit', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
-    if (r.status === 401) { whoami(); throw new Error('Phiên đăng nhập đã hết, vui lòng đăng nhập lại.'); }
-    if (!r.ok || !r.body) throw new Error((await r.json().catch(()=>({}))).error || 'Lỗi máy chủ ('+r.status+').');
-    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '', result = null;
-    for (;;) {
-      const {value, done} = await reader.read(); if (done) break;
-      buf += dec.decode(value, {stream:true});
-      let i; while ((i = buf.indexOf('\n')) >= 0) {
-        const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;
-        const m = JSON.parse(line);
-        if (m.type === 'log') say(m.message);
-        else if (m.type === 'error') throw new Error(m.message);
-        else result = m;
-      }
-    }
-    return result;
-  }
+  const call = (body) => callAuditApi(body, say);
   try {
     const body = { url: $('#url').value.trim(), brand: $('#brand').value, maxPages: Number($('#max').value), psi: $('#psi').checked, gscSite: $('#gscSite').value, ga4Property: $('#ga4Property').value, jev: jevBody() };
     // full-site mode: crawl in ~4-minute batches (state kept on the server), then one analysis call
@@ -375,7 +527,24 @@ $('#auditForm').onsubmit = async (e) => {
 
 async function showResult(m){
   last = m;
-  $('#score').textContent = m.score; $('#score').style.color = m.score >= 80 ? 'var(--good)' : m.score >= 60 ? '#c7861a' : 'var(--bad)';
+  const isPf = m.kind === 'preflight';
+  $('#scoreLabel').textContent = isPf ? 'Sẵn sàng Publish' : 'Điểm tổng';
+  $('#score').textContent = m.score; $('#score').style.color = isPf ? (m.verdict === 'PASS' ? 'var(--good)' : m.verdict === 'WARN' ? '#c7861a' : 'var(--bad)') : (m.score >= 80 ? 'var(--good)' : m.score >= 60 ? '#c7861a' : 'var(--bad)');
+  $('#verdictWrap').classList.toggle('hidden', !isPf);
+  if (isPf) {
+    $('#verdictPill').className = 'pill ' + m.verdict;
+    $('#verdictPill').textContent = m.verdict;
+    $('#verdictText').textContent = m.verdictLabel || '';
+  }
+  $('#copyMdBtn').classList.toggle('hidden', !m.markdown);
+  if (m.markdown) {
+    $('#copyMdBtn').onclick = async () => {
+      const b = $('#copyMdBtn');
+      try { await navigator.clipboard.writeText(m.markdown); b.textContent = '✓ Đã copy Markdown'; }
+      catch { const t = document.createElement('textarea'); t.value = m.markdown; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); b.textContent = '✓ Đã copy Markdown'; }
+      setTimeout(() => { b.textContent = 'Copy Markdown Ticket'; }, 2200);
+    };
+  }
   const html = m.htmlGz ? await new Response(new Blob([Uint8Array.from(atob(m.htmlGz), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : m.html;
   const htmlBlob = new Blob([html], {type:'text/html'});
   const htmlUrl = URL.createObjectURL(htmlBlob);
@@ -383,7 +552,7 @@ async function showResult(m){
   const date = new Date().toISOString().slice(0,10);
   const dl = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); };
   $('#openTab').onclick = () => window.open(htmlUrl, '_blank');
-  $('#dlHtml').onclick = () => dl(htmlUrl, `${m.host}-${date}.html`);
+  $('#dlHtml').onclick = () => dl(htmlUrl, `${m.host}${isPf ? '-preflight' : ''}-${date}.html`);
   $('#dlXlsx').classList.toggle('hidden', !m.xlsx);
   if (m.xlsx) {
     const bin = Uint8Array.from(atob(m.xlsx), c => c.charCodeAt(0));

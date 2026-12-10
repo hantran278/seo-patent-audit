@@ -36,6 +36,24 @@ npm run dev                    # web giao diện tại http://localhost:3000
 
 Dữ liệu trong `tests/fixtures/` là giả lập; `books.toscrape.com` là site demo công khai dành cho thử crawl.
 
+## Quét nhanh trước khi Publish (Dev Pre-Publish Check)
+
+Chế độ dành riêng cho team Dev kiểm tra nhanh trước khi Go-Live (**không cần** GSC, GA4, Semrush, Ahrefs hay Screaming Frog):
+
+- **Web (`https://seo-patent-audit.vercel.app`)**: tab **⚡ Quét nhanh trước Publish (Dev)** ngay trên màn hình chính.
+  - Chọn **Quét nhanh site (tối thiểu 100 trang, 100–300 trang)** hoặc dán **Danh sách URL cụ thể** (tối đa 50 trang vừa làm xong).
+  - Chọn môi trường **Production / Sắp Go-Live** (`Disallow: /` hoặc `noindex` trang chính = lỗi Đỏ chặn publish) hoặc **Staging / Preview** (tự bỏ qua `robots.txt Disallow` để quét được nội dung, tách `noindex`/`Disallow` thành mục *Nhắc mở khi Go-Live*, hỗ trợ Basic Auth chỉ gửi 1 lần trong RAM).
+  - Bắt trọn nhóm lỗi sống còn trước khi mở cho Googlebot: `robots.txt`, `noindex`, **`<link rel="canonical">` / `<title>` / `<meta>` rơi ra ngoài `<head>` xuống `<body>` (lỗi Next.js streaming metadata)**, canonical trỏ sang 404/Soft-404/noindex, rò rỉ domain staging/localhost, lỗi 4xx/5xx/Soft-404, pattern `/undefined` & `/cdn-cgi/l/email-protection`, HTML thô rỗng, Googlebot/GPTBot bị chặn, TTFB > 1s, Schema JSON-LD lỗi cú pháp, chữ mẫu (`Lorem ipsum`, `TODO`).
+  - Xuất kết luận rõ ràng (**PASS / WARN / BLOCK**) + nút **Copy Markdown Ticket** dán thẳng vào Jira/GitHub/Slack.
+- **CLI / CI-CD (quét được cả `localhost`):**
+  ```bash
+  node audit.mjs http://localhost:3000 --preflight --env staging --max 100 --md
+  node audit.mjs https://staging.example.com --preflight --env staging --auth "user:pass" --expected-host example.com --md
+  node audit.mjs https://example.com --preflight --urls "https://example.com/,https://example.com/pricing" --md
+  ```
+  Trả **exit code `2`** nếu có lỗi Đỏ (`BLOCK`) và **`0`** nếu `PASS`/`WARN` để gắn trực tiếp vào bước kiểm tra trước khi deploy.
+- **MCP:** tool `preflight_check` (nhận `url`, `env`, `max_pages` ≥ 100, `urls[]`, `expected_host`).
+
 ## Chạy bằng dòng lệnh
 
 ```bash

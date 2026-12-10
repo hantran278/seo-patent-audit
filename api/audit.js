@@ -5,6 +5,7 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { currentUser, serviceCaller } from '../lib/auth.mjs';
 import { runAudit } from '../lib/run.mjs';
+import { runPreflight, MIN_PREFLIGHT_PAGES, MAX_PREFLIGHT_WEB_PAGES, detectEnvironment } from '../lib/preflight.mjs';
 import { parseCsvText } from '../lib/csv.mjs';
 import { isAllowedUrl } from '../lib/guard.mjs';
 import { connection, fetchGsc, fetchGa4 } from '../lib/google.mjs';
@@ -41,6 +42,56 @@ export default async function handler(req, res) {
   const deadline = Date.now() + 270 * 1000;
   console.log(`[audit] ${user} → ${start}${mode ? ' (' + mode + ')' : ''}${jobId ? ' job ' + jobId.slice(0, 8) : ''}`);
   try {
+    // ── pre-publish / dev quick check mode (zero SEO tool inputs; min 100 pages or explicit URL list) ──
+    if (mode === 'preflight') {
+      const envIn = req.body?.env;
+      const resolvedEnv = envIn === 'staging' || envIn === 'production' ? envIn : detectEnvironment(start);
+      const rawUrls = Array.isArray(req.body?.urls) ? req.body.urls : [];
+      const cleanUrls = [];
+      for (const item of rawUrls.slice(0, 50)) {
+        const s = String(item || '').trim();
+        if (!s) continue;
+        let full = '';
+        try { full = new URL(/^https?:\/\//.test(s) ? s : new URL(s, start).href).href; } catch { continue; }
+        if (await isAllowedUrl(full)) cleanUrls.push(full);
+      }
+      const targetPages = cleanUrls.length
+        ? cleanUrls.length
+        : Math.min(Math.max(Number(maxPages) || MIN_PREFLIGHT_PAGES, MIN_PREFLIGHT_PAGES), MAX_PREFLIGHT_WEB_PAGES);
+      const authIn = req.body?.auth && (req.body.auth.user || req.body.auth.pass)
+        ? { user: String(req.body.auth.user || ''), pass: String(req.body.auth.pass || '') }
+        : null;
+      const expectedHost = String(req.body?.expectedHost || '').trim().slice(0, 200);
+      const pf = await runPreflight({
+        url: start,
+        env: resolvedEnv,
+        maxPages: targetPages,
+        urls: cleanUrls,
+        auth: authIn,
+        expectedHost,
+        psi: !!psi && !!process.env.PSI_KEY,
+        psiKey: process.env.PSI_KEY || '',
+        delay: 80,
+        concurrency: 8,
+        deadline,
+        log,
+        runLog,
+      });
+      send({
+        type: 'done',
+        kind: 'preflight',
+        host: pf.data.site.host,
+        verdict: pf.data.verdict,
+        verdictLabel: pf.data.verdictLabel,
+        score: pf.data.readinessScore,
+        counts: pf.data.counts,
+        htmlGz: gzipSync(Buffer.from(pf.html)).toString('base64'),
+        markdown: pf.markdown,
+        ...(service ? { dataGz: gzipSync(Buffer.from(JSON.stringify(pf.data))).toString('base64') } : {}),
+      });
+      return res.end();
+    }
+
     // ── full-site mode: one crawl batch per call ──
     if (mode === 'batch') {
       let job, id = jobId;

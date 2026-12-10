@@ -5,7 +5,7 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { currentUser, serviceCaller } from '../lib/auth.mjs';
 import { runAudit } from '../lib/run.mjs';
-import { runPreflight, MIN_PREFLIGHT_PAGES, MAX_PREFLIGHT_WEB_PAGES, detectEnvironment } from '../lib/preflight.mjs';
+import { runPreflight, MIN_PREFLIGHT_PAGES, MAX_PREFLIGHT_WEB_PAGES, normalizeEnv } from '../lib/preflight.mjs';
 import { parseCsvText } from '../lib/csv.mjs';
 import { isAllowedUrl } from '../lib/guard.mjs';
 import { connection, fetchGsc, fetchGa4 } from '../lib/google.mjs';
@@ -42,10 +42,9 @@ export default async function handler(req, res) {
   const deadline = Date.now() + 270 * 1000;
   console.log(`[audit] ${user} → ${start}${mode ? ' (' + mode + ')' : ''}${jobId ? ' job ' + jobId.slice(0, 8) : ''}`);
   try {
-    // ── pre-publish / dev quick check mode (zero SEO tool inputs; min 100 pages or explicit URL list) ──
+    // ── pre-publish / live quick check mode (zero SEO tool inputs; min 100 pages or explicit URL list) ──
     if (mode === 'preflight') {
-      const envIn = req.body?.env;
-      const resolvedEnv = envIn === 'staging' || envIn === 'production' ? envIn : detectEnvironment(start);
+      const resolvedEnv = normalizeEnv(req.body?.env, start);
       const rawUrls = Array.isArray(req.body?.urls) ? req.body.urls : [];
       const cleanUrls = [];
       for (const item of rawUrls.slice(0, 50)) {

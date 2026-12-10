@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import vm from 'node:vm';
-import { runPreflight, MIN_PREFLIGHT_PAGES, detectEnvironment } from '../lib/preflight.mjs';
+import { runPreflight, MIN_PREFLIGHT_PAGES, detectEnvironment, normalizeEnv } from '../lib/preflight.mjs';
 
 function startServer(handler) {
   return new Promise((resolve) => {
@@ -155,5 +155,43 @@ function goodPage(origin, path, title, h1, extra = '') {
 assert.equal(detectEnvironment('https://staging.enosta.com.au'), 'staging');
 assert.equal(detectEnvironment('https://preview-abc.vercel.app'), 'staging');
 assert.equal(detectEnvironment('http://localhost:3000'), 'staging');
-assert.equal(detectEnvironment('https://enosta.com.au'), 'production');
-console.log('PASS 4: environment auto-detection');
+assert.equal(detectEnvironment('https://enosta.com.au'), 'prelive');
+assert.equal(normalizeEnv('live', 'https://enosta.com.au'), 'live');
+assert.equal(normalizeEnv('production', 'https://enosta.com.au'), 'prelive');
+console.log('PASS 4: environment auto-detection & normalization');
+
+// ── 5. Live (already published) environment: extra live checks + structured playbooks on every issue ──
+{
+  const { srv, origin } = await startServer((req, res) => {
+    const u = req.url.split('?')[0];
+    if (u === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`); }
+    if (u === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml' }); return res.end(`<?xml version="1.0"?><urlset><url><loc>${origin}/</loc></url><url><loc>${origin}/orphan-page</loc></url></urlset>`); }
+    if (u === '/' || u === '/orphan-page') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(goodPage(origin, u, `Live ${u}`, `Heading ${u}`));
+    }
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<html><head><title>404</title></head><body>404</body></html>');
+  });
+  try {
+    const res = await runPreflight({ url: origin + '/', env: 'live', maxPages: 100, delay: 0, log: () => {} });
+    const ids = new Map(res.data.checks.map((c) => [c.id, c.status]));
+    assert.equal(res.data.meta.env, 'live');
+    assert.equal(res.data.meta.envShort, 'LIVE');
+    assert.ok(res.data.verdictLabel.includes('LIVE'), 'live verdict label must clearly indicate LIVE context');
+    assert.equal(ids.get('pf-live-headers'), 'warn', 'live mode must check compression/HSTS/nosniff headers');
+    assert.equal(ids.get('pf-orphan-sitemap'), 'warn', 'live mode must detect sitemap orphan page');
+    assert.equal(ids.get('pf-ai-readiness-live'), 'warn', 'live mode must check /llms.txt & AI bots');
+    // Every non-pass check must include owner, concrete steps[], and verify guidance
+    for (const c of res.data.checks.filter((x) => x.status !== 'pass')) {
+      assert.ok(c.owner && c.owner.length > 0, `check ${c.id} missing owner`);
+      assert.ok(Array.isArray(c.steps) && c.steps.length >= 1, `check ${c.id} missing remediation steps`);
+      assert.ok(c.verify && c.verify.length > 5, `check ${c.id} missing verify step`);
+    }
+    assert.ok(res.markdown.includes('Hướng xử lý từng bước:'), 'Markdown ticket must include step-by-step fix guidance');
+    assert.ok(res.html.includes('Hướng xử lý'), 'HTML report must render remediation playbooks');
+    console.log(`PASS 5: live environment (${res.data.checks.length} checks, all issues include owner + steps + verify)`);
+  } finally {
+    srv.close();
+  }
+}

@@ -500,6 +500,8 @@ textarea { min-height: 112px; resize: vertical; font-family: var(--font-mono); f
 
 /* Segmented radio cards with modern :has(:checked) */
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg.seg-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 680px) { .seg.seg-3 { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .seg { grid-template-columns: 1fr; } }
 .seg label {
   display: flex;
@@ -705,19 +707,20 @@ iframe { width: 100%; height: 78vh; border: 0; display: block; background: var(-
     <div class="side-panel" id="sidePreflightInfo">
       <div class="engine-head"><i class="pulse"></i><span>6 lớp chặn trước Go-Live</span></div>
       <ul class="gate-list">
-        <li><span class="gate-code">01</span> robots.txt, noindex & rò rỉ staging</li>
-        <li><span class="gate-code">02</span> Canonical & meta trong &lt;head&gt; SSR</li>
+        <li><span class="gate-code">01</span> robots.txt, noindex &amp; rò rỉ staging</li>
+        <li><span class="gate-code">02</span> Canonical &amp; meta trong &lt;head&gt; SSR</li>
         <li><span class="gate-code">03</span> 4xx/5xx, Soft-404 &amp; /undefined</li>
         <li><span class="gate-code">04</span> HTML thô, Googlebot/GPTBot &amp; TTFB</li>
         <li><span class="gate-code">05</span> Title, H1, JSON-LD, ảnh &amp; OG</li>
         <li><span class="gate-code">06</span> Lorem ipsum, TODO &amp; link chết</li>
+        <li><span class="gate-code">07</span> Live: staging lộ, HSTS/Cache &amp; AI</li>
       </ul>
       <div class="cli-box">
         <div class="cli-top">
-          <span>Localhost / CI-CD CLI</span>
+          <span>Localhost / Live CLI</span>
           <button type="button" class="cli-copy" id="copyCli">Copy</button>
         </div>
-        <div class="cli-cmd" id="cliSnippet">node audit.mjs http://localhost:3000 --preflight --max 100 --md</div>
+        <div class="cli-cmd" id="cliSnippet">node audit.mjs http://localhost:3000 --preflight --env staging --max 100 --md</div>
       </div>
     </div>
 
@@ -756,30 +759,33 @@ iframe { width: 100%; height: 78vh; border: 0; display: block; background: var(-
           </div>
         </div>
 
-        <div class="row">
-          <div class="field">
-            <label>Môi trường kiểm tra</label>
-            <div class="seg">
-              <label><input type="radio" name="pfEnv" value="production" checked> Production / Go-Live</label>
-              <label><input type="radio" name="pfEnv" value="staging"> Staging / Preview</label>
-            </div>
-            <div class="hint" id="pfEnvHint">Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>.</div>
+        <div class="field" style="margin-top:14px">
+          <label>Môi trường kiểm tra</label>
+          <div class="seg seg-3">
+            <label><input type="radio" name="pfEnv" value="prelive" checked> Chuẩn bị Go-Live</label>
+            <label><input type="radio" name="pfEnv" value="live"> Đã Publish (Live)</label>
+            <label><input type="radio" name="pfEnv" value="staging"> Staging / Preview</label>
           </div>
+          <div class="hint" id="pfEnvHint">Chuẩn bị Go-Live: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>, kèm hướng xử lý từng bước cho Dev.</div>
+        </div>
 
+        <div class="row">
           <div class="field">
             <label>Phạm vi quét</label>
             <div class="seg">
               <label><input type="radio" name="pfScope" value="site" checked> Quét nhanh site</label>
               <label><input type="radio" name="pfScope" value="urls"> Danh sách URL cụ thể</label>
             </div>
-            <div id="pfMaxWrap" style="margin-top:8px">
-              <select id="pfMax" aria-label="Số trang quét tối đa">
-                <option value="100" selected>100 trang (tối thiểu · ~20–45 giây)</option>
-                <option value="150">150 trang</option>
-                <option value="200">200 trang</option>
-                <option value="300">300 trang</option>
-              </select>
-            </div>
+          </div>
+
+          <div class="field" id="pfMaxWrap">
+            <label for="pfMax">Số trang quét tối đa (tối thiểu 100)</label>
+            <select id="pfMax" aria-label="Số trang quét tối đa">
+              <option value="100" selected>100 trang (tối thiểu · ~20–45 giây)</option>
+              <option value="150">150 trang</option>
+              <option value="200">200 trang</option>
+              <option value="300">300 trang</option>
+            </select>
           </div>
         </div>
 
@@ -1189,15 +1195,22 @@ const STAGING_HINT_RE = /(?:^|\/\/)(?:staging|stg|dev|test|preview|qa|uat|sandbo
 $('#pfUrl').addEventListener('change', () => {
   const val = $('#pfUrl').value.trim();
   if (!val) return;
-  const guess = STAGING_HINT_RE.test(val) ? 'staging' : 'production';
-  const radio = document.querySelector(`input[name="pfEnv"][value="${guess}"]`);
-  if (radio) { radio.checked = true; updatePfEnvHint(); }
+  const cur = document.querySelector('input[name="pfEnv"]:checked')?.value || 'prelive';
+  if (STAGING_HINT_RE.test(val)) {
+    const radio = document.querySelector('input[name="pfEnv"][value="staging"]');
+    if (radio) { radio.checked = true; updatePfEnvHint(); }
+  } else if (cur === 'staging') {
+    const radio = document.querySelector('input[name="pfEnv"][value="prelive"]');
+    if (radio) { radio.checked = true; updatePfEnvHint(); }
+  }
 });
 function updatePfEnvHint() {
-  const env = document.querySelector('input[name="pfEnv"]:checked')?.value || 'production';
+  const env = document.querySelector('input[name="pfEnv"]:checked')?.value || 'prelive';
   $('#pfEnvHint').innerHTML = env === 'staging'
     ? 'Staging: bỏ qua <code>robots.txt Disallow</code> để quét nội dung; tách <code>noindex</code>/<code>Disallow</code> thành mục <strong>Nhắc Go-Live</strong>.'
-    : 'Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>.';
+    : env === 'live'
+      ? 'Đã Publish (Live): kiểm tra khẩn cấp các lỗi đang ảnh hưởng Googlebot + <strong>quét thêm subdomain staging lộ công khai, header nén/HSTS/cache, trang mồ côi sitemap và /llms.txt</strong>.'
+      : 'Chuẩn bị Go-Live: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>, kèm hướng xử lý từng bước cho Dev.';
 }
 document.querySelectorAll('input[name="pfEnv"]').forEach((r) => { r.onchange = updatePfEnvHint; });
 document.querySelectorAll('input[name="pfScope"]').forEach((r) => {
@@ -1227,7 +1240,7 @@ $('#preflightForm').onsubmit = async (e) => {
     const body = {
       mode: 'preflight',
       url: $('#pfUrl').value.trim(),
-      env: document.querySelector('input[name="pfEnv"]:checked')?.value || 'production',
+      env: document.querySelector('input[name="pfEnv"]:checked')?.value || 'prelive',
       maxPages: Math.max(100, Number($('#pfMax').value) || 100),
       urls,
       expectedHost: $('#pfExpectedHost').value.trim(),

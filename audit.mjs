@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCsv, parseCsvRows, decodeBuffer } from './lib/csv.mjs';
 import { runAudit, DEFAULT_CHECKLIST } from './lib/run.mjs';
-import { runPreflight, MIN_PREFLIGHT_PAGES, detectEnvironment } from './lib/preflight.mjs';
+import { runPreflight, MIN_PREFLIGHT_PAGES, normalizeEnv } from './lib/preflight.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -16,7 +16,7 @@ const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 
 const url = args.find((a) => /^https?:\/\//.test(a));
 if (!url) {
   console.log('Cách dùng (Full SEO Audit):  node audit.mjs https://example.com [--max 300] [--brand "Tên"] [--file data.csv] [--out report.html]');
-  console.log('Cách dùng (Dev Pre-Publish): node audit.mjs http://localhost:3000 --preflight [--env staging|production] [--max 100] [--urls "u1,u2"] [--auth "user:pass"] [--md]');
+  console.log('Cách dùng (Dev/Live Quick):  node audit.mjs http://localhost:3000 --preflight [--env staging|prelive|live] [--max 100] [--urls "u1,u2"] [--auth "user:pass"] [--md]');
   process.exit(1);
 }
 
@@ -24,8 +24,7 @@ const host = new URL(url).host.replace(/^www\./, '').replace(/:/g, '_');
 const isPreflight = args.includes('--preflight');
 
 if (isPreflight) {
-  const envArg = opt('env', '');
-  const env = envArg === 'staging' || envArg === 'production' ? envArg : detectEnvironment(url);
+  const env = normalizeEnv(opt('env', ''), url);
   const rawUrls = [
     ...(opt('urls', '') ? opt('urls', '').split(/[\s,]+/).filter(Boolean) : []),
     ...(opt('urls-file') ? fs.readFileSync(opt('urls-file'), 'utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#')) : []),

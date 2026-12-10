@@ -4,231 +4,990 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>SEO Patent Audit</title>
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'light' || saved === 'dark') {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+    document.documentElement.dataset.theme = saved;
+  }
+} catch (e) {}
+</script>
+<title>SEO Patent Audit · Dev & SEO Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f5f1;--panel:#fff;--ink:#1c1c1a;--mute:#6b6b66;--line:#e4e2dc;--accent:#2f5bd3;--accent-ink:#fff;--bad:#c93a2e;--good:#2e8b57;--field:#fbfaf7}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--mute:#9a9992;--line:#2e2e2b;--accent:#7b9cff;--accent-ink:#0d0d0c;--bad:#ff7b6b;--good:#5cc98b;--field:#232321}}
-:root[data-theme=dark]{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe6;--mute:#9a9992;--line:#2e2e2b;--accent:#7b9cff;--accent-ink:#0d0d0c;--bad:#ff7b6b;--good:#5cc98b;--field:#232321}
-*{box-sizing:border-box}html,body{overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-header h1{font-size:20px;margin:0;flex:1}.who{color:var(--mute);font-size:13px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
-label{display:block;font-size:13px;color:var(--mute);margin:14px 0 5px}
-input[type=text],input[type=password],input[type=url],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
-textarea{min-height:110px;resize:vertical;font-size:13.5px;line-height:1.5}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tab{flex:1 1 220px;text-align:left;padding:12px 15px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);cursor:pointer}
-.tab strong{display:block;font-size:14.5px}
-.tab span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
-.tab.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
-.seg{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-.seg label{display:flex;align-items:center;gap:7px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;font-size:13.5px;flex:1 1 180px}
-.seg input{margin:0}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;margin-right:8px;vertical-align:middle}
-.pill.BLOCK{background:var(--bad)}.pill.WARN{background:#c7861a}.pill.PASS{background:var(--good)}
-.verdict-title{font-size:15px;font-weight:600}
-input[type=file]{font-size:13px;color:var(--mute);max-width:100%}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media (max-width:640px){.row{grid-template-columns:1fr}}
-button{font:inherit;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
-.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}.primary:disabled{opacity:.5;cursor:wait}
-.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
-.hint{font-size:12.5px;color:var(--mute);margin-top:4px}
-.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1em}
-#log{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;margin-top:16px}
-.result{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 12px}
-.score{font-size:40px;font-weight:700;line-height:1}
-iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.check{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}
-.hidden{display:none!important}
-.login{max-width:380px;margin:12vh auto 0}
-.drop{border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;background:var(--field);cursor:pointer;font-size:14px}
-.drop.over,.drop:focus-visible{border-color:var(--accent);outline:none}
-.drop u{color:var(--accent)}
-.files{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-.files li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;min-width:0}
-.files .nm{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.files .kd{font-size:12px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);white-space:nowrap}
-.files .kd.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.files .n{color:var(--mute);font-size:12px;white-space:nowrap}
-.files button{padding:2px 8px;background:none;color:var(--mute)}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:11px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
-.gbtn:hover{border-color:var(--accent)}
-.linkbtn{background:none;border:0;padding:0;margin-top:14px;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer}
-.gbox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:16px;background:var(--field)}
-.ghead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ghead strong{font-size:14px}.ghead .hint{margin:0;flex:1;min-width:120px}
-a.btn{display:inline-block;text-decoration:none;font-size:14px;border-radius:8px;padding:7px 14px}
-.gbox select{background:var(--panel)}
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* SEO Tool v2 design tokens (Light) */
+  --color-bg: #F8F8F6;
+  --color-side: #F2F2EF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F3F3F0;
+  --color-border: #E5E4E0;
+  --color-border-strong: #D4D2CC;
+  --color-text: #1E1D1B;
+  --color-text-muted: #5E5B55;
+  --color-text-faint: #8F8C85;
+
+  --color-accent: #4F46E5;
+  --color-accent-hover: #4338CA;
+  --color-accent-soft: #EEEDFD;
+  --color-brand: #0F41FF;
+
+  --color-success: #1F7A4D;
+  --color-success-soft: #E5F3EB;
+  --color-danger: #B8392C;
+  --color-danger-soft: #FBECEA;
+  --color-warn: #9A630A;
+  --color-warn-soft: #FBF1DE;
+  --color-review: #7148C7;
+  --color-review-soft: #F3EEFC;
+
+  --term-bg: #141413;
+  --term-bar: #1D1D1B;
+  --term-border: #2C2B28;
+  --term-ink: #DFDDD6;
+  --term-mute: #8C8980;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(30, 29, 27, 0.04);
+  --shadow-md: 0 2px 6px rgba(30, 29, 27, 0.04), 0 0 0 1px var(--color-border);
+  --shadow-lg: 0 16px 36px -12px rgba(30, 29, 27, 0.16), 0 0 0 1px var(--color-border);
+
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #141413;
+    --color-side: #10100F;
+    --color-surface: #1B1B19;
+    --color-surface-2: #242421;
+    --color-border: #2E2D2A;
+    --color-border-strong: #3F3E39;
+    --color-text: #ECEBE7;
+    --color-text-muted: #ABA8A1;
+    --color-text-faint: #7A776F;
+
+    --color-accent: #8C94F7;
+    --color-accent-hover: #A9AFFA;
+    --color-accent-soft: rgba(140, 148, 247, 0.15);
+    --color-brand: #6F86FF;
+
+    --color-success: #5CC08A;
+    --color-success-soft: rgba(92, 192, 138, 0.14);
+    --color-danger: #EE8577;
+    --color-danger-soft: rgba(238, 133, 119, 0.14);
+    --color-warn: #E2AE4F;
+    --color-warn-soft: rgba(226, 174, 79, 0.14);
+    --color-review: #B49BF0;
+    --color-review-soft: rgba(180, 155, 240, 0.15);
+
+    --term-bg: #0D0D0C;
+    --term-bar: #151513;
+    --term-border: #272623;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 0 0 1px var(--color-border);
+    --shadow-lg: 0 20px 48px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--color-border);
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #141413;
+  --color-side: #10100F;
+  --color-surface: #1B1B19;
+  --color-surface-2: #242421;
+  --color-border: #2E2D2A;
+  --color-border-strong: #3F3E39;
+  --color-text: #ECEBE7;
+  --color-text-muted: #ABA8A1;
+  --color-text-faint: #7A776F;
+
+  --color-accent: #8C94F7;
+  --color-accent-hover: #A9AFFA;
+  --color-accent-soft: rgba(140, 148, 247, 0.15);
+  --color-brand: #6F86FF;
+
+  --color-success: #5CC08A;
+  --color-success-soft: rgba(92, 192, 138, 0.14);
+  --color-danger: #EE8577;
+  --color-danger-soft: rgba(238, 133, 119, 0.14);
+  --color-warn: #E2AE4F;
+  --color-warn-soft: rgba(226, 174, 79, 0.14);
+  --color-review: #B49BF0;
+  --color-review-soft: rgba(180, 155, 240, 0.15);
+
+  --term-bg: #0D0D0C;
+  --term-bar: #151513;
+  --term-border: #272623;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 0 0 1px var(--color-border);
+  --shadow-lg: 0 20px 48px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--color-border);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 14px/1.55 var(--font-sans);
+  accent-color: var(--color-accent);
+}
+::selection { background: var(--color-accent-soft); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+code, .mono { font-family: var(--font-mono); }
+.hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Sticky Topbar (SEO Tool chrome) ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+}
+.topbar-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-lockup { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; }
+.brand-logo { display: inline-flex; align-items: center; color: var(--color-brand); flex-shrink: 0; }
+.brand-logo svg { height: 22px; width: auto; display: block; }
+.brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tech-pill {
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+}
+.topbar-spacer { flex: 1; }
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-success); flex-shrink: 0; }
+
+/* ── Buttons ── */
+button, a.btn {
+  font: 600 13.5px/1.2 var(--font-sans);
+  border-radius: var(--radius-md);
+  padding: 9px 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.primary {
+  background: var(--color-accent);
+  color: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+}
+:root[data-theme="dark"] .primary { color: #0F0F14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .primary { color: #0F0F14; } }
+.primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+.primary:disabled { opacity: 0.55; cursor: wait; }
+
+.ghost {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.ghost:hover:not(:disabled) { border-color: var(--color-border-strong); background: var(--color-surface-2); }
+.btn-soft {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  border: 1px solid transparent;
+}
+.btn-soft:hover:not(:disabled) { background: var(--color-accent); color: #fff; }
+.btn-icon { width: 34px; height: 34px; padding: 0; }
+.btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+/* ── Login view ── */
+.login-wrap { max-width: 420px; margin: 9vh auto 0; padding: 0 16px; }
+.login-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
+}
+.login-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-hover);
+  background: var(--color-accent-soft);
+  padding: 5px 9px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+.login-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.gbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 11px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+.gbtn:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
+.linkbtn { background: none; border: 0; padding: 0; margin-top: 14px; color: var(--color-text-muted); font-size: 12.5px; font-weight: 500; text-decoration: underline; cursor: pointer; }
+
+/* ── App Shell (SEO Tool 2-column layout) ── */
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px 20px 72px;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .shell { grid-template-columns: 1fr; padding: 16px 14px 60px; gap: 16px; }
+  .sidebar { position: static !important; }
+}
+
+.sidebar {
+  position: sticky;
+  top: 72px;
+  display: grid;
+  gap: 14px;
+}
+.side-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.side-kicker {
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  margin: 0 0 10px 4px;
+}
+.nav-tabs { display: grid; gap: 6px; }
+.tab {
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  display: block;
+}
+.tab:hover { background: var(--color-surface-2); color: var(--color-text); }
+.tab.active {
+  background: var(--color-accent-soft);
+  border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+  color: var(--color-text);
+}
+.tab-head { display: flex; align-items: center; gap: 8px; }
+.tab-ic {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+.tab.active .tab-ic { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+:root[data-theme="dark"] .tab.active .tab-ic { color: #0F0F14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab.active .tab-ic { color: #0F0F14; } }
+.tab strong { font-size: 13.5px; font-weight: 700; display: block; line-height: 1.25; }
+.tab-tag {
+  margin-left: auto;
+  font: 600 10px/1 var(--font-mono);
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.tab.active .tab-tag { border-color: color-mix(in srgb, var(--color-accent) 35%, transparent); color: var(--color-accent-hover); }
+.tab-desc { display: block; font-size: 12px; font-weight: 400; color: var(--color-text-muted); margin-top: 6px; line-height: 1.45; }
+
+/* Engine Telemetry Card */
+.engine-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-success-soft);
+}
+.engine-head span { font: 600 11px/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-muted); }
+.gate-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gate-list li {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--color-text-muted);
+}
+.gate-code {
+  font: 600 10px/1 var(--font-mono);
+  color: var(--color-accent-hover);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  padding: 2px 5px;
+  border-radius: 4px;
+  min-width: 30px;
+  text-align: center;
+}
+.cli-box {
+  margin-top: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--term-bg);
+  border: 1px solid var(--term-border);
+  color: var(--term-ink);
+  font: 11.5px/1.5 var(--font-mono);
+}
+.cli-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; color: var(--term-mute); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+.cli-copy {
+  background: transparent; border: 1px solid var(--term-border); color: var(--term-ink);
+  font: 600 10px/1 var(--font-mono); padding: 3px 7px; border-radius: 4px; cursor: pointer;
+}
+.cli-copy:hover { border-color: var(--color-accent); color: #fff; }
+.cli-cmd { word-break: break-all; color: #B9C1FF; }
+
+/* ── Main Workspace Cards ── */
+.main-col { min-width: 0; display: grid; gap: 18px; }
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.card-hero {
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(color-mix(in srgb, var(--color-border-strong) 55%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(180deg, color-mix(in srgb, var(--color-accent-soft) 36%, var(--color-surface)), var(--color-surface));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-hero h2 { margin: 0 0 3px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.card-hero p { margin: 0; font-size: 13px; color: var(--color-text-muted); }
+.hero-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.mono-badge {
+  font: 600 11px/1 var(--font-mono);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.card-body { padding: 18px 22px 22px; }
+
+/* ── Form controls ── */
+label { display: block; font-size: 12.5px; font-weight: 600; color: var(--color-text-muted); margin: 14px 0 6px; }
+label:first-child, .field > label { margin-top: 0; }
+.url-bar {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.url-bar:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  background: var(--color-surface);
+}
+.url-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  font: 600 11.5px/1 var(--font-mono);
+  color: var(--color-text-faint);
+  border-right: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface-2) 70%, var(--color-bg));
+  user-select: none;
+}
+.url-bar input {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 11px 13px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+input[type=text], input[type=password], input[type=url], select, textarea {
+  width: 100%;
+  font: 13.5px/1.45 var(--font-sans);
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+input[type=text]:focus, input[type=password]:focus, input[type=url]:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+textarea { min-height: 112px; resize: vertical; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 14px; }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+
+/* Segmented radio cards with modern :has(:checked) */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 520px) { .seg { grid-template-columns: 1fr; } }
+.seg label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.seg label:hover { border-color: var(--color-border-strong); }
+.seg label:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.seg input { margin: 0; flex-shrink: 0; }
+
+.hint { font-size: 12px; color: var(--color-text-muted); margin-top: 5px; line-height: 1.45; }
+.err { color: var(--color-danger); font-size: 13px; font-weight: 500; margin-top: 10px; min-height: 1em; }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-size: 13.5px; font-weight: 500; color: var(--color-text); cursor: pointer; }
+.check input { margin: 0; }
+
+.gbox {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 16px;
+  background: var(--color-surface-2);
+}
+.ghead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ghead strong { font-size: 13.5px; }
+.ghead .hint { margin: 0; flex: 1; min-width: 120px; }
+.gbox select, .gbox input[type=text], .gbox input[type=password] { background: var(--color-surface); }
+
+/* Upload dropzone */
+.drop {
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  background: var(--color-surface-2);
+  cursor: pointer;
+  font-size: 13.5px;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.drop:hover, .drop.over { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.drop u { color: var(--color-accent-hover); }
+.files { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.files li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); font-size: 13px; }
+.files .nm { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 12px; }
+.files .kd { font: 600 11px/1 var(--font-mono); padding: 4px 8px; border-radius: 99px; background: var(--color-accent-soft); color: var(--color-accent-hover); }
+.files .kd.bad { background: var(--color-danger-soft); color: var(--color-danger); }
+.files .n { color: var(--color-text-muted); font-size: 12px; }
+.files button { padding: 3px 7px; background: none; border: 0; color: var(--color-text-muted); }
+
+.action-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ── Terminal Stream Log ── */
+.term {
+  margin-top: 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--term-border);
+  background: var(--term-bg);
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: var(--term-bar);
+  border-bottom: 1px solid var(--term-border);
+  font: 600 11px/1 var(--font-mono);
+  color: var(--term-mute);
+}
+.term-dots { display: inline-flex; gap: 5px; margin-right: 4px; }
+.term-dots i { width: 8px; height: 8px; border-radius: 50%; display: block; background: #3D3B36; }
+.term-dots i:nth-child(1) { background: #E06C60; }
+.term-dots i:nth-child(2) { background: #E2AE4F; }
+.term-dots i:nth-child(3) { background: #5CC08A; }
+.term-pre {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--term-ink);
+  font: 12px/1.65 var(--font-mono);
+  max-height: 230px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+/* ── Result Dashboard Bar + Iframe ── */
+.result-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.result-bar {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.score-box { display: flex; align-items: baseline; gap: 6px; }
+.score { font: 800 34px/1 var(--font-mono); letter-spacing: -0.03em; }
+.score-denom { font: 600 13px/1 var(--font-mono); color: var(--color-text-faint); }
+.verdict-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill {
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: #fff;
+}
+.pill.BLOCK { background: var(--color-danger); }
+.pill.WARN { background: var(--color-warn); }
+.pill.PASS { background: var(--color-success); }
+.verdict-title { font-size: 14px; font-weight: 700; }
+.result-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+iframe { width: 100%; height: 78vh; border: 0; display: block; background: var(--color-surface); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>SEO Patent Audit</h1>
-    <span class="who" id="who"></span>
-    <button class="ghost hidden" id="logout">Đăng xuất</button>
-    <button class="ghost" onclick="toggleTheme()" aria-label="Đổi giao diện">◐</button>
-  </header>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand-lockup">
+      <span class="brand-logo" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="100 150 800 700" fill="currentColor"><path d="M650 350.126L650 350.001L450 350.001L450 450.101L450 450.226L450 850.001L550 850.001L550 450.226L650 450.226L650 450.101C677.614 450.101 700 427.721 700 400.112C700 372.506 677.614 350.126 650 350.126M150 350L100 350L100 450L150 450L150 450.301L250 450.301L250 850L350 850L350 450.301L350 449.799L350 350ZM900 400C900 261.929 788.071 150 650 150L150 150L100 150L100 250L150 250L650 250C732.843 250 800 317.157 800 400C800 470.317 751.611 529.324 686.318 545.562L686.4 545.888C666.609 551.472 651.801 568.923 650.157 590.077C649.302 599.708 651.223 609.687 656.279 618.772L784.979 850L899.426 850L770.792 618.893C847.826 576.301 900 494.255 900 400"/></svg>
+      </span>
+      <div class="brand-name">
+        SEO Patent Audit
+        <span class="tech-pill">262 Patents · Dev Gate</span>
+      </div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <span class="user-chip hidden" id="userChip"><i class="user-dot"></i><span id="who"></span></span>
+    <button class="ghost btn-sm hidden" id="logout">Đăng xuất</button>
+    <button class="ghost btn-icon" id="themeBtn" onclick="toggleTheme()" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </div>
+</header>
 
-  <!-- login -->
-  <div id="loginView" class="card login hidden">
-    <h2 style="margin:0 0 4px;font-size:18px">Đăng nhập</h2>
-    <div class="hint">Công cụ nội bộ. Đăng nhập bằng Google cũng kết nối luôn Search Console và GA4.</div>
+<!-- Login view -->
+<div id="loginView" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="login-kicker">Internal Workspace · Enosta SEO</div>
+    <h2>Đăng nhập hệ thống</h2>
+    <div class="hint">Đăng nhập bằng Google để dùng Pre-Publish Dev Gate và kết nối trực tiếp Search Console / GA4.</div>
     <a id="gLogin" class="gbtn hidden" href="/api/google?action=start"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Đăng nhập bằng Google</a>
     <button type="button" class="linkbtn hidden" id="pwToggle">Đăng nhập bằng tài khoản nội bộ</button>
-    <div class="hint" style="margin-top:12px"><a href="/privacy.html" style="color:inherit">Chính sách quyền riêng tư</a></div>
-    <form id="loginForm">
+    <form id="loginForm" style="margin-top:14px">
       <label for="u">Tài khoản</label><input id="u" type="text" autocomplete="username" required>
       <label for="p">Mật khẩu</label><input id="p" type="password" autocomplete="current-password" required>
       <div class="err" id="loginErr"></div>
-      <button class="primary" style="width:100%;margin-top:8px">Đăng nhập</button>
+      <button class="primary" style="width:100%;margin-top:10px">Đăng nhập</button>
     </form>
-  </div>
-
-  <!-- app -->
-  <div id="appView" class="hidden">
-    <div class="tabs" role="tablist" aria-label="Chế độ kiểm tra">
-      <button type="button" class="tab active" id="tabPreflight" role="tab" aria-selected="true">
-        <strong>⚡ Quét nhanh trước Publish (Dev)</strong>
-        <span>Không cần file SEO/GSC/GA4 · Quét nhanh tối thiểu 100 trang hoặc danh sách URL → PASS / CHẶN</span>
-      </button>
-      <button type="button" class="tab" id="tabFull" role="tab" aria-selected="false">
-        <strong>🔍 Audit SEO đầy đủ (Patent + Checklist)</strong>
-        <span>Crawl toàn site tới 5.000 URL · GSC, GA4, Screaming Frog, Semrush, Ahrefs, Jev AI</span>
-      </button>
-    </div>
-
-    <form id="preflightForm" class="card">
-      <label for="pfUrl">URL website hoặc trang Staging cần kiểm tra</label>
-      <input id="pfUrl" type="text" placeholder="https://staging.example.com hoặc https://example.com" required>
-      <div class="row">
-        <div>
-          <label>Môi trường kiểm tra</label>
-          <div class="seg">
-            <label><input type="radio" name="pfEnv" value="production" checked> Production / Sắp Go-Live</label>
-            <label><input type="radio" name="pfEnv" value="staging"> Staging / Preview</label>
-          </div>
-          <div class="hint" id="pfEnvHint">Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là lỗi ĐỎ chặn publish.</div>
-        </div>
-        <div>
-          <label>Phạm vi quét</label>
-          <div class="seg">
-            <label><input type="radio" name="pfScope" value="site" checked> Quét nhanh site (min 100 trang)</label>
-            <label><input type="radio" name="pfScope" value="urls"> Danh sách URL cụ thể</label>
-          </div>
-          <div id="pfMaxWrap" style="margin-top:8px">
-            <select id="pfMax" aria-label="Số trang quét tối đa">
-              <option value="100" selected>100 trang (mặc định, ~20–45 giây)</option>
-              <option value="150">150 trang</option>
-              <option value="200">200 trang</option>
-              <option value="300">300 trang</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div id="pfUrlsWrap" class="hidden">
-        <label for="pfUrls">Danh sách URL cần kiểm tra (mỗi dòng 1 URL, tối đa 50 URL)</label>
-        <textarea id="pfUrls" placeholder="https://staging.example.com/&#10;https://staging.example.com/services/mvp-development&#10;https://staging.example.com/contact"></textarea>
-        <div class="hint">Phù hợp khi Dev vừa dựng hoặc sửa vài trang và muốn check nhanh ngay trước khi publish.</div>
-      </div>
-
-      <details class="gbox" style="margin-top:14px">
-        <summary class="ghead" style="cursor:pointer"><strong>Tuỳ chọn nâng cao cho Dev</strong> <span class="hint">Basic Auth staging · Domain production dự kiến · PageSpeed</span></summary>
-        <div class="row">
-          <div><label for="pfAuthUser">Basic Auth — Username (nếu staging có mật khẩu)</label><input id="pfAuthUser" type="text" autocomplete="off" placeholder="Để trống nếu không cần"></div>
-          <div><label for="pfAuthPass">Basic Auth — Password (chỉ gửi 1 lần, không lưu)</label><input id="pfAuthPass" type="password" autocomplete="new-password" placeholder="Để trống nếu không cần"></div>
-        </div>
-        <div class="row">
-          <div><label for="pfExpectedHost">Domain Production dự kiến (không bắt buộc)</label><input id="pfExpectedHost" type="text" placeholder="vd. enosta.com.au (để đối chiếu canonical từ staging)"></div>
-          <div style="display:flex;align-items:flex-end"><label class="check" style="margin:14px 0 8px"><input type="checkbox" id="pfPsi"> Chạy thêm PageSpeed Insights cho 4 trang mẫu (+30–60s)</label></div>
-        </div>
-      </details>
-
-      <div class="err" id="pfErr"></div>
-      <button class="primary" id="pfGo" style="margin-top:12px">Quét nhanh trước Publish</button>
-      <div class="hint" style="margin-top:8px">Kiểm tra: robots.txt, noindex, canonical rơi khỏi &lt;head&gt; (Next.js/SSR), rò rỉ staging/localhost, 4xx/5xx/Soft-404, /undefined, HTML thô rỗng, Googlebot/GPTBot, TTFB, Schema JSON-LD, Lorem ipsum.</div>
-      <div id="pfLog" class="hidden" style="background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;margin-top:16px"></div>
-    </form>
-
-    <form id="auditForm" class="card hidden">
-      <label for="url">Website cần audit</label>
-      <input id="url" type="text" placeholder="https://example.com" required>
-      <div class="row">
-        <div><label for="brand">Tên thương hiệu (cách nhau bằng dấu phẩy)</label><input id="brand" type="text" placeholder="Enosta, Enosta Agency"></div>
-        <div><label>Phạm vi crawl</label>
-          <input type="hidden" id="max" value="5000">
-          <div class="hint" style="margin-top:6px"><strong>Toàn bộ site</strong>: theo link nội bộ và sitemap, tối đa 5.000 URL, chạy nhiều đợt (giữ tab này mở). Thời gian tuỳ quy mô: khoảng 2–3 phút cho site 100 trang, 10–15 phút cho 1.000 trang.</div></div>
-      </div>
-      <div id="gbox" class="gbox hidden">
-        <div class="ghead"><strong>Search Console & GA4</strong> <span class="hint" id="gstate"></span>
-          <a class="ghost btn" id="gconnect" href="/api/google?action=start">Kết nối Google</a>
-          <button type="button" class="ghost hidden" id="gdisconnect">Ngắt kết nối</button></div>
-        <div class="row hidden" id="gprops">
-          <div><label for="gscSite">Property Search Console</label><select id="gscSite"><option value="">— Không dùng —</option></select></div>
-          <div><label for="ga4Property">Property GA4</label><select id="ga4Property"><option value="">— Không dùng —</option></select></div>
-        </div>
-        <div class="hint" id="ghint">Lấy trực tiếp 90 ngày dữ liệu (truy vấn × trang từ GSC, landing page organic từ GA4) bằng tài khoản Google của bạn; không cần export CSV.</div>
-      </div>
-      <label for="files">Dữ liệu bổ sung (không bắt buộc): kéo-thả nhiều file CSV cùng lúc</label>
-      <input id="files" type="file" accept=".csv,.tsv,.txt,text/csv" multiple hidden>
-      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Chọn file CSV">
-        <strong>Kéo file vào đây</strong> hoặc <u>chọn file</u>
-        <div class="hint">Tự nhận diện: Google Search Console (Queries, Pages, Links) · Screaming Frog (internal_all, response codes…) · Semrush (Organic Positions, Backlinks, Referring Domains, Site Audit) · Ahrefs (Organic keywords, Backlinks). Chỉ nhận CSV, không nhận .xlsx.</div>
-        <div class="hint" style="margin-top:6px"><b>Audit backlink:</b> thả file <b>Semrush → Backlink Analytics → Referring Domains</b> (hoặc Backlinks) → báo cáo có tab Backlink: DISAVOW / REVIEW / RECHECK / KEEP, cụm IP, domain mới theo tháng, tải disavow.txt. Thả thêm file backlink của đối thủ để xem link gap.</div>
-      </div>
-      <ul id="fileList" class="files"></ul>
-      <details class="gbox" id="jevBox">
-        <summary class="ghead" style="cursor:pointer"><strong>Phân loại backlink bằng Jev (AI)</strong> <span class="hint" id="jevState">Chưa có API key: dùng quy tắc tự động</span></summary>
-        <div class="row">
-          <div><label for="jevNiche">Ngách của website (viết tiếng Anh, gửi cho Jev)</label><input id="jevNiche" type="text" placeholder="digital agency: web design, SEO, AI development"></div>
-          <div><label for="jevKey">TypeSafe API key</label><input id="jevKey" type="password" autocomplete="off" placeholder="Dán key từ console.typesafe.ai/keys">
-            <label class="check" style="margin-top:6px"><input type="checkbox" id="jevRemember"> Ghi nhớ key trên trình duyệt này (không dùng trên máy chung)</label></div>
-        </div>
-        <div class="row">
-          <div><label for="jevThreshold">Ngưỡng spam để DISAVOW ngay (xác suất)</label><input id="jevThreshold" type="text" value="0.8"></div>
-          <div><label for="jevBudget">Ngưỡng dừng (USD mỗi lần chạy)</label><input id="jevBudget" type="text" value="0.3"></div>
-        </div>
-        <div class="row" style="align-items:center;margin-top:10px"><div><button type="button" class="ghost" id="jevTest">Gửi 1 request test Jev</button></div><div class="hint" id="jevTestOut"></div></div>
-        <div class="hint" style="margin-top:8px">Chỉ chạy với backlink của chính site. Khi có file đối thủ, Jev chấm thêm độ liên quan ngách cho tối đa 200 domain link gap đầu danh sách (~$0,002) để xếp thứ tự tiếp cận. Mỗi referring domain được chấm riêng với 5 câu hỏi (spam/PBN, loại site, mức liên quan ngách, dấu hiệu thao túng, đề xuất DISAVOW/REVIEW/RECHECK/KEEP), gộp 10 domain mỗi lượt gọi; ~$0,02 cho 1.000 domain. Domain Jev chưa kịp phân tích giữ nhãn theo quy tắc. Confidence không phải tỷ lệ chắc chắn đúng.</div>
-      </details>
-      <label class="check"><input type="checkbox" id="psi" checked> Chạy PageSpeed Insights (Core Web Vitals) cho 4 trang mẫu</label>
-      <div class="err" id="auditErr"></div>
-      <button class="primary" id="go" style="margin-top:10px">Chạy audit</button>
-      <div class="hint" style="margin-top:8px">Công cụ đọc HTML thô (không chạy JavaScript), tôn trọng robots.txt. Mỗi lần chạy tối đa ~4,5 phút.</div>
-      <div id="log" class="hidden"></div>
-    </form>
-
-    <div id="resultView" class="hidden">
-      <div class="result">
-        <div><div class="hint" id="scoreLabel">Điểm tổng</div><div class="score" id="score"></div></div>
-        <div id="verdictWrap" class="hidden"><span class="pill" id="verdictPill"></span><span class="verdict-title" id="verdictText"></span></div>
-        <div style="flex:1"></div>
-        <button class="primary hidden" id="copyMdBtn">Copy Markdown Ticket</button>
-        <button class="ghost" id="openTab">Mở báo cáo tab mới</button>
-        <button class="ghost" id="dlHtml">Tải báo cáo HTML</button>
-        <button class="primary" id="dlXlsx">Tải checklist Excel</button>
-        <button id="dlDecisions">Tải bảng quyết định nội dung</button>
-      </div>
-      <iframe id="frame" title="Báo cáo audit"></iframe>
-    </div>
+    <div class="hint" style="margin-top:16px"><a href="/privacy.html" style="color:inherit">Chính sách quyền riêng tư</a></div>
   </div>
 </div>
+
+<!-- Main App Shell -->
+<div id="appView" class="shell hidden">
+  <aside class="sidebar">
+    <div class="side-panel">
+      <div class="side-kicker">Chế độ kiểm tra</div>
+      <div class="nav-tabs" role="tablist" aria-label="Chế độ kiểm tra">
+        <button type="button" class="tab active" id="tabPreflight" role="tab" aria-selected="true">
+          <div class="tab-head">
+            <span class="tab-ic" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <strong>Pre-Publish Gate</strong>
+            <span class="tab-tag">DEV</span>
+          </div>
+          <span class="tab-desc">Quét nhanh tối thiểu 100 trang hoặc dán danh sách URL trước khi publish. Không cần file SEO.</span>
+        </button>
+        <button type="button" class="tab" id="tabFull" role="tab" aria-selected="false">
+          <div class="tab-head">
+            <span class="tab-ic" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <strong>Full Patent Audit</strong>
+            <span class="tab-tag">SEO</span>
+          </div>
+          <span class="tab-desc">Crawl toàn site tới 5.000 URL · 12 nhóm Patent + 124 Checklist + GSC/GA4/CSV/Jev.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="side-panel" id="sidePreflightInfo">
+      <div class="engine-head"><i class="pulse"></i><span>6 lớp chặn trước Go-Live</span></div>
+      <ul class="gate-list">
+        <li><span class="gate-code">01</span> robots.txt, noindex & rò rỉ staging</li>
+        <li><span class="gate-code">02</span> Canonical & meta trong &lt;head&gt; SSR</li>
+        <li><span class="gate-code">03</span> 4xx/5xx, Soft-404 &amp; /undefined</li>
+        <li><span class="gate-code">04</span> HTML thô, Googlebot/GPTBot &amp; TTFB</li>
+        <li><span class="gate-code">05</span> Title, H1, JSON-LD, ảnh &amp; OG</li>
+        <li><span class="gate-code">06</span> Lorem ipsum, TODO &amp; link chết</li>
+      </ul>
+      <div class="cli-box">
+        <div class="cli-top">
+          <span>Localhost / CI-CD CLI</span>
+          <button type="button" class="cli-copy" id="copyCli">Copy</button>
+        </div>
+        <div class="cli-cmd" id="cliSnippet">node audit.mjs http://localhost:3000 --preflight --max 100 --md</div>
+      </div>
+    </div>
+
+    <div class="side-panel hidden" id="sideFullInfo">
+      <div class="engine-head"><i class="pulse"></i><span>Pipeline Audit đầy đủ</span></div>
+      <ul class="gate-list">
+        <li><span class="gate-code">P0</span> Crawl/Index, Trùng lặp, Chất lượng</li>
+        <li><span class="gate-code">P1</span> PageRank, Anti-spam, Entity, UX</li>
+        <li><span class="gate-code">P2</span> GEO (AI Search) &amp; Freshness</li>
+        <li><span class="gate-code">XLS</span> 124 hạng mục Enosta Checklist</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main-col">
+    <!-- Tab 1: Pre-Publish Dev Gate -->
+    <form id="preflightForm" class="card">
+      <div class="card-hero">
+        <div>
+          <h2>Pre-Publish Gate — Quét nhanh cho Dev</h2>
+          <p>Kiểm tra kỹ thuật sống còn trước khi mở cho Googlebot vào. Không cần kết nối GSC, GA4 hay file SEO.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="mono-badge">MIN 100 PAGES</span>
+          <span class="mono-badge">0 SEO INPUTS</span>
+          <span class="mono-badge">PASS / WARN / BLOCK</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="field">
+          <label for="pfUrl">URL website hoặc trang Staging cần kiểm tra</label>
+          <div class="url-bar">
+            <span class="url-prefix">URL</span>
+            <input id="pfUrl" type="text" placeholder="https://staging.example.com hoặc https://enosta.com.au" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Môi trường kiểm tra</label>
+            <div class="seg">
+              <label><input type="radio" name="pfEnv" value="production" checked> Production / Go-Live</label>
+              <label><input type="radio" name="pfEnv" value="staging"> Staging / Preview</label>
+            </div>
+            <div class="hint" id="pfEnvHint">Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>.</div>
+          </div>
+
+          <div class="field">
+            <label>Phạm vi quét</label>
+            <div class="seg">
+              <label><input type="radio" name="pfScope" value="site" checked> Quét nhanh site</label>
+              <label><input type="radio" name="pfScope" value="urls"> Danh sách URL cụ thể</label>
+            </div>
+            <div id="pfMaxWrap" style="margin-top:8px">
+              <select id="pfMax" aria-label="Số trang quét tối đa">
+                <option value="100" selected>100 trang (tối thiểu · ~20–45 giây)</option>
+                <option value="150">150 trang</option>
+                <option value="200">200 trang</option>
+                <option value="300">300 trang</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="pfUrlsWrap" class="hidden" style="margin-top:14px">
+          <label for="pfUrls">Danh sách URL cần kiểm tra (mỗi dòng 1 URL, tối đa 50 URL)</label>
+          <textarea id="pfUrls" placeholder="https://staging.example.com/&#10;https://staging.example.com/services/mvp-development&#10;https://staging.example.com/contact"></textarea>
+          <div class="hint">Chỉ kiểm tra đúng các trang vừa làm/sửa thay vì mở rộng crawl cả site.</div>
+        </div>
+
+        <details class="gbox">
+          <summary class="ghead" style="cursor:pointer">
+            <strong>Tuỳ chọn nâng cao cho Dev</strong>
+            <span class="hint">Basic Auth staging · Domain production dự kiến · PageSpeed</span>
+          </summary>
+          <div class="row">
+            <div class="field"><label for="pfAuthUser">Basic Auth — Username</label><input id="pfAuthUser" type="text" autocomplete="off" placeholder="Để trống nếu staging mở công khai"></div>
+            <div class="field"><label for="pfAuthPass">Basic Auth — Password (chỉ gửi 1 lần, không lưu)</label><input id="pfAuthPass" type="password" autocomplete="new-password" placeholder="Để trống nếu không cần"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="pfExpectedHost">Domain Production dự kiến</label><input id="pfExpectedHost" type="text" placeholder="vd. enosta.com.au (đối chiếu canonical trên staging)"></div>
+            <div style="display:flex;align-items:flex-end"><label class="check" style="margin:6px 0"><input type="checkbox" id="pfPsi"> Chạy thêm PageSpeed Insights cho 4 trang mẫu (+30–60s)</label></div>
+          </div>
+        </details>
+
+        <div class="err" id="pfErr"></div>
+        <div class="action-row">
+          <button class="primary" id="pfGo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Quét nhanh trước Publish
+          </button>
+          <span class="hint" style="margin:0">Trả kết quả trực tiếp trong 1 phiên stream, không cần Vercel Blob.</span>
+        </div>
+
+        <div id="pfTerm" class="term hidden">
+          <div class="term-bar">
+            <span class="term-dots"><i></i><i></i><i></i></span>
+            <span>PREFLIGHT STREAM · NDJSON</span>
+          </div>
+          <pre id="pfLog" class="term-pre"></pre>
+        </div>
+      </div>
+    </form>
+
+    <!-- Tab 2: Full Patent Audit (kept 100% compatible) -->
+    <form id="auditForm" class="card hidden">
+      <div class="card-hero">
+        <div>
+          <h2>Audit SEO đầy đủ theo Patent Google</h2>
+          <p>Crawl toàn bộ site (tối đa 5.000 URL nhiều đợt), chấm điểm 12 nhóm, xuất 124 hạng mục Enosta Checklist &amp; bảng quyết định nội dung.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="mono-badge">MAX 5,000 URL</span>
+          <span class="mono-badge">GSC · GA4 · CSV</span>
+          <span class="mono-badge">JEV AI</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="field">
+          <label for="url">Website cần audit</label>
+          <div class="url-bar">
+            <span class="url-prefix">URL</span>
+            <input id="url" type="text" placeholder="https://example.com" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field"><label for="brand">Tên thương hiệu (cách nhau bằng dấu phẩy)</label><input id="brand" type="text" placeholder="Enosta, Enosta Agency"></div>
+          <div class="field">
+            <label>Phạm vi crawl</label>
+            <input type="hidden" id="max" value="5000">
+            <div class="hint" style="margin-top:4px"><strong>Toàn bộ site</strong>: theo link nội bộ và sitemap, tối đa 5.000 URL, chạy nhiều đợt (giữ tab này mở). Khoảng 2–3 phút cho 100 trang, 10–15 phút cho 1.000 trang.</div>
+          </div>
+        </div>
+
+        <div id="gbox" class="gbox hidden">
+          <div class="ghead"><strong>Search Console &amp; GA4</strong> <span class="hint" id="gstate"></span>
+            <a class="ghost btn btn-sm" id="gconnect" href="/api/google?action=start">Kết nối Google</a>
+            <button type="button" class="ghost btn-sm hidden" id="gdisconnect">Ngắt kết nối</button></div>
+          <div class="row hidden" id="gprops">
+            <div class="field"><label for="gscSite">Property Search Console</label><select id="gscSite"><option value="">— Không dùng —</option></select></div>
+            <div class="field"><label for="ga4Property">Property GA4</label><select id="ga4Property"><option value="">— Không dùng —</option></select></div>
+          </div>
+          <div class="hint" id="ghint">Lấy trực tiếp 90 ngày dữ liệu (truy vấn × trang từ GSC, landing page organic từ GA4) bằng tài khoản Google của bạn; không cần export CSV.</div>
+        </div>
+
+        <label for="files" style="margin-top:16px">Dữ liệu bổ sung (không bắt buộc): kéo-thả nhiều file CSV cùng lúc</label>
+        <input id="files" type="file" accept=".csv,.tsv,.txt,text/csv" multiple hidden>
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Chọn file CSV">
+          <strong>Kéo file vào đây</strong> hoặc <u>chọn file</u>
+          <div class="hint">Tự nhận diện: GSC (Queries, Pages, Links) · Screaming Frog (internal_all…) · Semrush (Organic Positions, Backlinks, Referring Domains, Site Audit) · Ahrefs. Chỉ nhận CSV.</div>
+          <div class="hint" style="margin-top:6px"><b>Audit backlink:</b> thả file Referring Domains / Backlinks để xem DISAVOW / REVIEW / RECHECK / KEEP và link gap đối thủ.</div>
+        </div>
+        <ul id="fileList" class="files"></ul>
+
+        <details class="gbox" id="jevBox">
+          <summary class="ghead" style="cursor:pointer"><strong>Phân loại backlink bằng Jev (AI)</strong> <span class="hint" id="jevState">Chưa có API key: dùng quy tắc tự động</span></summary>
+          <div class="row">
+            <div class="field"><label for="jevNiche">Ngách của website (tiếng Anh, gửi cho Jev)</label><input id="jevNiche" type="text" placeholder="digital agency: web design, SEO, AI development"></div>
+            <div class="field"><label for="jevKey">TypeSafe API key</label><input id="jevKey" type="password" autocomplete="off" placeholder="Dán key từ console.typesafe.ai/keys">
+              <label class="check" style="margin-top:8px"><input type="checkbox" id="jevRemember"> Ghi nhớ key trên trình duyệt này</label></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="jevThreshold">Ngưỡng spam để DISAVOW ngay (xác suất)</label><input id="jevThreshold" type="text" value="0.8"></div>
+            <div class="field"><label for="jevBudget">Ngưỡng dừng (USD mỗi lần chạy)</label><input id="jevBudget" type="text" value="0.3"></div>
+          </div>
+          <div class="row" style="align-items:center"><div><button type="button" class="ghost btn-sm" id="jevTest">Gửi 1 request test Jev</button></div><div class="hint" id="jevTestOut"></div></div>
+        </details>
+
+        <label class="check"><input type="checkbox" id="psi" checked> Chạy PageSpeed Insights (Core Web Vitals) cho 4 trang mẫu</label>
+        <div class="err" id="auditErr"></div>
+        <div class="action-row">
+          <button class="primary" id="go">Chạy audit đầy đủ</button>
+          <span class="hint" style="margin:0">Đọc HTML thô, tôn trọng robots.txt. Mỗi đợt tối đa ~4,5 phút.</span>
+        </div>
+
+        <div id="fullTerm" class="term hidden">
+          <div class="term-bar">
+            <span class="term-dots"><i></i><i></i><i></i></span>
+            <span>AUDIT PIPELINE · NDJSON</span>
+          </div>
+          <pre id="log" class="term-pre"></pre>
+        </div>
+      </div>
+    </form>
+
+    <!-- Shared Result Panel -->
+    <section id="resultView" class="result-card hidden">
+      <div class="result-bar">
+        <div>
+          <div class="hint" id="scoreLabel" style="margin:0 0 3px">Điểm tổng</div>
+          <div class="score-box"><span class="score" id="score"></span><span class="score-denom">/100</span></div>
+        </div>
+        <div id="verdictWrap" class="verdict-wrap hidden">
+          <span class="pill" id="verdictPill"></span>
+          <span class="verdict-title" id="verdictText"></span>
+        </div>
+        <div class="result-actions">
+          <button class="primary btn-sm hidden" id="copyMdBtn">Copy Markdown Ticket</button>
+          <button class="ghost btn-sm" id="openTab">Mở tab mới</button>
+          <button class="ghost btn-sm" id="dlHtml">Tải HTML</button>
+          <button class="btn-soft btn-sm" id="dlXlsx">Tải Checklist Excel</button>
+          <button class="ghost btn-sm" id="dlDecisions">Bảng quyết định nội dung</button>
+        </div>
+      </div>
+      <iframe id="frame" title="Báo cáo audit"></iframe>
+    </section>
+  </main>
+</div>
+
 <script>
 const $ = (s) => document.querySelector(s);
-function toggleTheme(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}}
-try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
-async function whoami(){
-  const r = await fetch('/api/login').then(r=>r.json()).catch(()=>({}));
+// Modern Web Guidance: two-state theme toggle backed by <meta name="color-scheme"> + data-theme
+function syncFrameTheme() {
+  try {
+    const doc = $('#frame')?.contentDocument?.documentElement;
+    if (!doc) return;
+    const t = document.documentElement.dataset.theme;
+    if (t === 'light' || t === 'dark') doc.dataset.theme = t;
+    else delete doc.dataset.theme;
+  } catch (e) {}
+}
+function applyTheme(next) {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (next === 'light' || next === 'dark') {
+    document.documentElement.dataset.theme = next;
+    if (meta) meta.content = next;
+  } else {
+    delete document.documentElement.dataset.theme;
+    if (meta) meta.content = 'light dark';
+  }
+  syncFrameTheme();
+}
+$('#frame').addEventListener('load', syncFrameTheme);
+function toggleTheme() {
+  const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const curDark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sysDark;
+  const target = curDark ? 'light' : 'dark';
+  const sysName = sysDark ? 'dark' : 'light';
+  try {
+    if (target === sysName) { localStorage.removeItem('theme'); applyTheme(null); }
+    else { localStorage.setItem('theme', target); applyTheme(target); }
+  } catch (e) { applyTheme(target); }
+}
+window.addEventListener('storage', (e) => { if (e.key === 'theme') applyTheme(e.newValue); });
+
+// Copy CLI quick command
+$('#copyCli').onclick = async () => {
+  const cmd = $('#cliSnippet').textContent;
+  const b = $('#copyCli');
+  try { await navigator.clipboard.writeText(cmd); } catch { const t = document.createElement('textarea'); t.value = cmd; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  b.textContent = 'Copied';
+  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+};
+
+async function whoami() {
+  const r = await fetch('/api/login').then((x) => x.json()).catch(() => ({}));
   const on = !!r.user;
-  $('#loginView').classList.toggle('hidden', on); $('#appView').classList.toggle('hidden', !on);
-  $('#logout').classList.toggle('hidden', !on); $('#who').textContent = on ? r.user : '';
+  $('#loginView').classList.toggle('hidden', on);
+  $('#appView').classList.toggle('hidden', !on);
+  $('#logout').classList.toggle('hidden', !on);
+  $('#userChip').classList.toggle('hidden', !on);
+  $('#who').textContent = on ? r.user : '';
   if (on) { googleStatus(); jevServerKey = !!r.jevServerKey; jevStatus(); } else loginOptions();
 }
 
-// ── Jev (TypeSafe) key: the team key on the server, or the member's own key kept in this page / this browser ──
+// ── Jev (TypeSafe) key ──
 let jevServerKey = false;
 try { const k = localStorage.getItem('jevKey'); if (k) { $('#jevKey').value = k; $('#jevRemember').checked = true; } } catch (e) {}
 function jevStatus() {
@@ -245,7 +1004,7 @@ $('#jevTest').onclick = async () => {
   const j = await r.json().catch(() => ({}));
   $('#jevTestOut').textContent = r.ok ? `✓ ${j.model}: domain mẫu "${j.domain}" → ${j.verdict} · spam ${Math.round(j.spam * 100)}% · ${j.inputTokens} token (~$${j.cost.toFixed(5)}) · ${j.ms} ms` : '✗ ' + (j.error || 'Lỗi ' + r.status);
 };
-// Google sign-in is the main way in when the server has it set up; the password form becomes a fallback
+
 async function loginOptions() {
   const s = await fetch('/api/google?action=status').then((r) => r.json()).catch(() => ({}));
   $('#gLogin').classList.toggle('hidden', !s.signIn);
@@ -254,7 +1013,7 @@ async function loginOptions() {
 }
 $('#pwToggle').onclick = () => { $('#loginForm').classList.toggle('hidden'); $('#u').focus(); };
 
-// ── Google (Search Console + GA4) connection of the logged-in member ──
+// ── Google (Search Console + GA4) ──
 let gProps = null;
 async function googleStatus() {
   const s = await fetch('/api/google?action=status').then((r) => r.json()).catch(() => ({}));
@@ -272,13 +1031,12 @@ async function loadGoogleProps() {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { $('#gstate').textContent = j.error || 'Không tải được property.'; if (j.reauth) googleStatus(); return; }
   gProps = j;
-  $('#gstate').textContent = 'Đã kết nối: ' + (j.email || 'Google') + ` · ${j.gsc.length} property GSC · ${j.ga4.length} property GA4`;
+  $('#gstate').textContent = 'Đã kết nối: ' + (j.email || 'Google') + ` · ${j.gsc.length} GSC · ${j.ga4.length} GA4`;
   const fill = (sel, items) => { sel.length = 1; for (const it of items) sel.add(new Option(it.name || it, it.id || it)); };
   fill($('#gscSite'), j.gsc); fill($('#ga4Property'), j.ga4);
   if (j.errors?.length) $('#ghint').textContent = '⚠ ' + j.errors.join(' · ');
   matchProps();
 }
-// pick the property matching the URL being audited (sc-domain:x.com, https://x.com/, GA4 name containing the domain)
 function matchProps() {
   if (!gProps) return;
   let host = '';
@@ -294,14 +1052,14 @@ $('#url').addEventListener('change', matchProps);
 $('#gdisconnect').onclick = async () => { await fetch('/api/google', { method: 'DELETE' }); gProps = null; googleStatus(); };
 $('#loginForm').onsubmit = async (e) => {
   e.preventDefault(); $('#loginErr').textContent = '';
-  const r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user: $('#u').value, pass: $('#p').value})});
-  if (!r.ok) { $('#loginErr').textContent = (await r.json().catch(()=>({}))).error || 'Đăng nhập thất bại.'; return; }
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: $('#u').value, pass: $('#p').value }) });
+  if (!r.ok) { $('#loginErr').textContent = (await r.json().catch(() => ({}))).error || 'Đăng nhập thất bại.'; return; }
   $('#p').value = ''; whoami();
 };
-$('#logout').onclick = async () => { await fetch('/api/login', {method:'DELETE'}); location.reload(); };
+$('#logout').onclick = async () => { await fetch('/api/login', { method: 'DELETE' }); location.reload(); };
 
-// ── uploaded CSVs: decoded and parsed in the browser, only useful Screaming Frog columns are sent ──
-const deacc = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+// ── Uploaded CSVs ──
+const deacc = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 function decode(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
@@ -309,7 +1067,7 @@ function decode(buf) {
   return new TextDecoder('utf-8').decode(b);
 }
 function parseCsv(input) {
-  const text = String(input).replace(/^﻿/, '').replace(/^sep=.?\r?\n/i, '');
+  const text = String(input).replace(/^\uFEFF/, '').replace(/^sep=.?\r?\n/i, '');
   const sample = text.split(/\r?\n/, 5).sort((a, b) => b.length - a.length)[0] || '';
   const delim = [',', ';', '\t'].sort((a, b) => sample.split(b).length - sample.split(a).length)[0];
   const rows = []; let row = [], f = '', q = false;
@@ -326,7 +1084,6 @@ function parseCsv(input) {
   const h = Math.max(0, rows.findIndex((r) => r.length === widest));
   return { header: (rows[h] || []).map((x) => x.trim()), rows: rows.slice(h + 1) };
 }
-// rough mirror of lib/sources.mjs detect(), only for the label shown before upload
 function kindOf(header) {
   const d = header.map(deacc), has = (re) => d.some((x) => re.test(x));
   if (has(/^address$/) && has(/^indexability|^status code$|^crawl depth$|^content type$/)) return 'Screaming Frog';
@@ -345,7 +1102,7 @@ async function addFiles(list) {
     try {
       const p = parseCsv(decode(await file.arrayBuffer()));
       const kind = kindOf(p.header);
-      if (kind === 'Screaming Frog') {   // drop the dozens of columns the audit doesn't use
+      if (kind === 'Screaming Frog') {
         const keep = p.header.map((h, i) => (SF_KEEP.test(deacc(h)) ? i : -1)).filter((i) => i >= 0);
         p.header = keep.map((i) => p.header[i]); p.rows = p.rows.map((r) => keep.map((i) => r[i] ?? ''));
       }
@@ -359,14 +1116,12 @@ function renderFiles() {
   uploads.forEach((u, i) => {
     const li = document.createElement('li');
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = u.name;
-    const kd = document.createElement('span'); kd.className = 'kd' + (u.error || !u.kind ? ' bad' : ''); kd.textContent = u.error || u.kind || 'Chưa nhận diện (server sẽ kiểm tra lại)';
+    const kd = document.createElement('span'); kd.className = 'kd' + (u.error || !u.kind ? ' bad' : ''); kd.textContent = u.error || u.kind || 'Chưa nhận diện';
     const n = document.createElement('span'); n.className = 'n'; n.textContent = u.rows ? u.rows.length.toLocaleString('vi-VN') + ' dòng' : '';
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Bỏ file ' + u.name); x.onclick = () => { uploads.splice(i, 1); renderFiles(); };
     li.append(nm, kd, n, x); $('#fileList').append(li);
   });
 }
-// Vercel caps a request body at ~4.5 MB: gzip the files (CSV-like JSON shrinks ~10×),
-// and only if that still doesn't fit, trim rows from the largest file.
 async function gzipB64(str) {
   const buf = await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
   const b = new Uint8Array(buf); let s = '';
@@ -374,7 +1129,6 @@ async function gzipB64(str) {
   return btoa(s);
 }
 async function packFiles() {
-  // send every readable file: the server's detector (lib/sources.mjs) is the authority, the label here is only a preview
   const files = uploads.filter((u) => !u.error).map((u) => ({ name: u.name, header: u.header, rows: u.rows }));
   if (!files.length) return { files, gz: '', truncated: false };
   for (;;) {
@@ -392,16 +1146,17 @@ $('#files').onchange = (e) => { addFiles([...e.target.files]); e.target.value = 
 drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); };
+
+// ── Shared NDJSON stream caller ──
 let last = null;
-// ── Shared NDJSON stream caller to /api/audit ──
 async function callAuditApi(body, say) {
-  const r = await fetch('/api/audit', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const r = await fetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (r.status === 401) { whoami(); throw new Error('Phiên đăng nhập đã hết, vui lòng đăng nhập lại.'); }
-  if (!r.ok || !r.body) throw new Error((await r.json().catch(()=>({}))).error || 'Lỗi máy chủ ('+r.status+').');
+  if (!r.ok || !r.body) throw new Error((await r.json().catch(() => ({}))).error || 'Lỗi máy chủ (' + r.status + ').');
   const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '', result = null;
   for (;;) {
-    const {value, done} = await reader.read(); if (done) break;
-    buf += dec.decode(value, {stream:true});
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
     let i; while ((i = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;
       const m = JSON.parse(line);
@@ -413,7 +1168,7 @@ async function callAuditApi(body, say) {
   return result;
 }
 
-// ── Mode tabs: Dev Pre-Publish vs Full SEO Audit ──
+// ── Mode tabs ──
 function setModeTab(mode) {
   const isPf = mode === 'preflight';
   $('#tabPreflight').classList.toggle('active', isPf);
@@ -422,14 +1177,15 @@ function setModeTab(mode) {
   $('#tabFull').setAttribute('aria-selected', String(!isPf));
   $('#preflightForm').classList.toggle('hidden', !isPf);
   $('#auditForm').classList.toggle('hidden', isPf);
+  $('#sidePreflightInfo').classList.toggle('hidden', !isPf);
+  $('#sideFullInfo').classList.toggle('hidden', isPf);
   try { localStorage.setItem('auditTab', mode); } catch (e) {}
 }
 $('#tabPreflight').onclick = () => setModeTab('preflight');
 $('#tabFull').onclick = () => setModeTab('full');
 try { const savedTab = localStorage.getItem('auditTab'); if (savedTab === 'full' || savedTab === 'preflight') setModeTab(savedTab); } catch (e) {}
 
-// Pre-Publish UX helpers: auto-suggest staging env & toggle URL list
-const STAGING_HINT_RE = /(?:^|\/\/)(?:staging|stg|dev|test|preview|qa|uat|sandbox|beta)\.|(?:\.vercel\.app|\.netlify\.app|\.pages\.dev|\.wpengine\.com|\.kinsta\.cloud)(?:\/|$)/i;
+const STAGING_HINT_RE = /(?:^|\/\/)(?:staging|stg|dev|test|preview|qa|uat|sandbox|beta)\.[^.]+(?:\.[^.]+)+|(?:\.vercel\.app|\.netlify\.app|\.pages\.dev|\.wpengine\.com|\.kinsta\.cloud)(?:\/|$)/i;
 $('#pfUrl').addEventListener('change', () => {
   const val = $('#pfUrl').value.trim();
   if (!val) return;
@@ -440,7 +1196,7 @@ $('#pfUrl').addEventListener('change', () => {
 function updatePfEnvHint() {
   const env = document.querySelector('input[name="pfEnv"]:checked')?.value || 'production';
   $('#pfEnvHint').innerHTML = env === 'staging'
-    ? 'Staging: crawler bỏ qua <code>robots.txt Disallow</code> để quét nội dung, đồng thời tách <code>noindex</code>/<code>Disallow</code> thành mục <strong>Nhắc mở khi Go-Live</strong>.'
+    ? 'Staging: bỏ qua <code>robots.txt Disallow</code> để quét nội dung; tách <code>noindex</code>/<code>Disallow</code> thành mục <strong>Nhắc Go-Live</strong>.'
     : 'Production: coi <code>Disallow: /</code> hoặc <code>noindex</code> trang chính là <strong>lỗi ĐỎ chặn publish</strong>.';
 }
 document.querySelectorAll('input[name="pfEnv"]').forEach((r) => { r.onchange = updatePfEnvHint; });
@@ -452,20 +1208,20 @@ document.querySelectorAll('input[name="pfScope"]').forEach((r) => {
   };
 });
 
+// ── Pre-Publish submit ──
 $('#preflightForm').onsubmit = async (e) => {
   e.preventDefault();
   $('#pfErr').textContent = ''; $('#resultView').classList.add('hidden');
-  const log = $('#pfLog'); log.textContent = ''; log.classList.remove('hidden');
-  const go = $('#pfGo'); go.disabled = true; go.textContent = 'Đang quét…';
+  $('#pfTerm').classList.remove('hidden');
+  const log = $('#pfLog'); log.textContent = '';
+  const go = $('#pfGo'); const origHtml = go.innerHTML; go.disabled = true; go.textContent = 'Đang quét…';
   const t0 = Date.now();
   const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); go.textContent = `Đang quét… ${s}s`; }, 1000);
   const say = (t) => { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
   try {
     const scope = document.querySelector('input[name="pfScope"]:checked')?.value || 'site';
-    const urls = scope === 'urls'
-      ? $('#pfUrls').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
-      : [];
-    if (scope === 'urls' && !urls.length) throw new Error('Hãy nhập ít nhất 1 URL vào danh sách hoặc chuyển sang chế độ Quét nhanh site.');
+    const urls = scope === 'urls' ? $('#pfUrls').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [];
+    if (scope === 'urls' && !urls.length) throw new Error('Hãy nhập ít nhất 1 URL vào danh sách hoặc chuyển sang Quét nhanh site.');
     const user = $('#pfAuthUser').value.trim();
     const pass = $('#pfAuthPass').value;
     const body = {
@@ -482,22 +1238,22 @@ $('#preflightForm').onsubmit = async (e) => {
     if (!m || m.type !== 'done') throw new Error('Máy chủ ngắt kết nối trước khi quét xong. Hãy thử lại.');
     await showResult(m);
   } catch (err) { $('#pfErr').textContent = err.message; }
-  finally { clearInterval(tick); go.disabled = false; go.textContent = 'Quét nhanh trước Publish'; }
+  finally { clearInterval(tick); go.disabled = false; go.innerHTML = origHtml; }
 };
 
+// ── Full Audit submit ──
 $('#auditForm').onsubmit = async (e) => {
   e.preventDefault();
   $('#auditErr').textContent = ''; $('#resultView').classList.add('hidden');
-  const log = $('#log'); log.textContent = ''; log.classList.remove('hidden');
+  $('#fullTerm').classList.remove('hidden');
+  const log = $('#log'); log.textContent = '';
   const go = $('#go'); go.disabled = true; go.textContent = 'Đang chạy…';
-  const t0 = Date.now(); const tick = setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);go.textContent='Đang chạy… '+(s>=120?Math.floor(s/60)+' phút '+(s%60)+'s':s+'s')+(go.dataset.progress?' · '+go.dataset.progress:'')},1000);
+  const t0 = Date.now(); const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); go.textContent = 'Đang chạy… ' + (s >= 120 ? Math.floor(s / 60) + ' phút ' + (s % 60) + 's' : s + 's') + (go.dataset.progress ? ' · ' + go.dataset.progress : ''); }, 1000);
   last = null;
   const say = (t) => { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
   const call = (body) => callAuditApi(body, say);
   try {
     const body = { url: $('#url').value.trim(), brand: $('#brand').value, maxPages: Number($('#max').value), psi: $('#psi').checked, gscSite: $('#gscSite').value, ga4Property: $('#ga4Property').value, jev: jevBody() };
-    // full-site mode: crawl in ~4-minute batches (state kept on the server), then one analysis call
-    // always the whole site: crawl in ~4-minute batches (state kept on the server) until links and sitemap are exhausted
     {
       let jobId = '', done = false;
       while (!done) {
@@ -522,14 +1278,17 @@ $('#auditForm').onsubmit = async (e) => {
     if (!m || m.type !== 'done') throw new Error('Máy chủ ngắt kết nối trước khi xong (có thể do site quá chậm). Hãy thử chạy lại.');
     await showResult(m);
   } catch (err) { $('#auditErr').textContent = err.message; }
-  finally { clearInterval(tick); go.disabled = false; go.textContent = 'Chạy audit'; }
+  finally { clearInterval(tick); go.disabled = false; go.textContent = 'Chạy audit đầy đủ'; }
 };
 
-async function showResult(m){
+async function showResult(m) {
   last = m;
   const isPf = m.kind === 'preflight';
   $('#scoreLabel').textContent = isPf ? 'Sẵn sàng Publish' : 'Điểm tổng';
-  $('#score').textContent = m.score; $('#score').style.color = isPf ? (m.verdict === 'PASS' ? 'var(--good)' : m.verdict === 'WARN' ? '#c7861a' : 'var(--bad)') : (m.score >= 80 ? 'var(--good)' : m.score >= 60 ? '#c7861a' : 'var(--bad)');
+  $('#score').textContent = m.score;
+  $('#score').style.color = isPf
+    ? (m.verdict === 'PASS' ? 'var(--color-success)' : m.verdict === 'WARN' ? 'var(--color-warn)' : 'var(--color-danger)')
+    : (m.score >= 80 ? 'var(--color-success)' : m.score >= 60 ? 'var(--color-warn)' : 'var(--color-danger)');
   $('#verdictWrap').classList.toggle('hidden', !isPf);
   if (isPf) {
     $('#verdictPill').className = 'pill ' + m.verdict;
@@ -545,28 +1304,28 @@ async function showResult(m){
       setTimeout(() => { b.textContent = 'Copy Markdown Ticket'; }, 2200);
     };
   }
-  const html = m.htmlGz ? await new Response(new Blob([Uint8Array.from(atob(m.htmlGz), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : m.html;
-  const htmlBlob = new Blob([html], {type:'text/html'});
+  const html = m.htmlGz ? await new Response(new Blob([Uint8Array.from(atob(m.htmlGz), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : m.html;
+  const htmlBlob = new Blob([html], { type: 'text/html' });
   const htmlUrl = URL.createObjectURL(htmlBlob);
   $('#frame').src = htmlUrl;
-  const date = new Date().toISOString().slice(0,10);
+  const date = new Date().toISOString().slice(0, 10);
   const dl = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); };
   $('#openTab').onclick = () => window.open(htmlUrl, '_blank');
   $('#dlHtml').onclick = () => dl(htmlUrl, `${m.host}${isPf ? '-preflight' : ''}-${date}.html`);
   $('#dlXlsx').classList.toggle('hidden', !m.xlsx);
   if (m.xlsx) {
-    const bin = Uint8Array.from(atob(m.xlsx), c => c.charCodeAt(0));
-    const xUrl = URL.createObjectURL(new Blob([bin], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const bin = Uint8Array.from(atob(m.xlsx), (c) => c.charCodeAt(0));
+    const xUrl = URL.createObjectURL(new Blob([bin], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     $('#dlXlsx').onclick = () => dl(xUrl, `${m.host}-${date} - Enosta Dev_SEO Checklist.xlsx`);
   }
   $('#dlDecisions').classList.toggle('hidden', !m.decisionsXlsx);
   if (m.decisionsXlsx) {
-    const bin = Uint8Array.from(atob(m.decisionsXlsx), c => c.charCodeAt(0));
-    const dUrl = URL.createObjectURL(new Blob([bin], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const bin = Uint8Array.from(atob(m.decisionsXlsx), (c) => c.charCodeAt(0));
+    const dUrl = URL.createObjectURL(new Blob([bin], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     $('#dlDecisions').onclick = () => dl(dUrl, `${m.host}-${date} - Quyet dinh noi dung.xlsx`);
   }
   $('#resultView').classList.remove('hidden');
-  $('#resultView').scrollIntoView({behavior:'smooth'});
+  $('#resultView').scrollIntoView({ behavior: 'smooth' });
 }
 whoami();
 </script>
